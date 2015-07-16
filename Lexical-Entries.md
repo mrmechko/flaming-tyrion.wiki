@@ -1,4 +1,4 @@
-```
+```scala
 case class LexicalEntry(
   id : Symbol,
   words : List[Symbol],
