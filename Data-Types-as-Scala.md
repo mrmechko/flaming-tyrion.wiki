@@ -16,3 +16,31 @@ DSL Type     | Scala equivalent | Comments|
 *Conjunctions and Disjunctions of concepts are themselves concepts of the same type. They can be named, defined, related to other concepts, and used in restrictions. `Conj` is implemented with inheritance by an appropriately-typed concept with empty slots, and `Disj` is implemented with lists starting with OR. Feature/map lists can be merged as appropriate.*
 
 Values that can be used in conjunctions are monoid-able.  Disjunction behavior is still a little unclear to me.  I think it translates to 'one-of'.  Depending on how it's used, that means `Symbol` could be more typed (i.e. `Symbol @@ Word`).  However, this has the down side of not being able to hold multiple types in the same list (without `shapeless`, which I don't want).  Alternatively, something like `EndsWith[T]` [refined](https://github.com/fthomas/refined) could work
+
+## Implementations
+
+### `AList[A,B]`
+
+A naive solution to `AList[A,B]` would be add a couple methods to the `List` class in scala with two new operators : `getLeft(a : A)` and `getRight(b : B)`.  Of course, this depends on how long `ALists` can be and how often they're searched.
+
+```scala
+scala> class AList[A,B](self : List[(A,B)]) {
+     |   def @|(a:A) = self.filter(_._1 == a).headOption
+     |   def |@(b:B) = self.filter(_._2 == b).headOption
+     | }
+defined class AList
+
+scala> implicit def alist[A,B](self : List[(A,B)]) = new AList(self)
+warning: there was one feature warning; re-run with -feature for details
+alist: [A, B](self: List[(A, B)])AList[A,B]
+
+scala> val l = List((1, "a"), (2, "b"))
+l: List[(Int, String)] = List((1,a), (2,b))
+
+scala> l |@ "b"
+res6: Option[(Int, String)] = Some((2,b))
+
+scala> l @| 1
+res7: Option[(Int, String)] = Some((1,a))
+```
+
