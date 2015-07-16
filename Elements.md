@@ -6,6 +6,7 @@ case class Relation(
   from  : Concept,
   label : Symbol //can be inherit or overlap
 )
+```
 
 ## Lexicon-And-Ontology
 
