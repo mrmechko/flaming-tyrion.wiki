@@ -9,10 +9,10 @@ case class LexiconAndOntology(
 ```
 
 
-## Lexicon Entry
+## Lex Entry
 
 ```scala
-case class LexicalEntry(
+case class LexEntry(
   id : Symbol,
   words : List[Symbol],
   pref : Int,
