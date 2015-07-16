@@ -7,4 +7,4 @@ DSL Type     | Scala equivalent | Comments|
 `d : Disj[T]` |  | The disjunction of elements of `d` (e.g. `Or[T](a,b,c)`)
 `x : A | B` | `Either[A,B]` |  |
 `m : Maybe[T]` | `Option[T]` |  |
-`s : Symbol` | `case class Symbol(name : String)` |  |
+`s : Symbol` | `case class` |  |
