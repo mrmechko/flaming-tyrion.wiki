@@ -1,4 +1,4 @@
-Type | Scala equivalent | Comments|
+Type     | Scala equivalent | Comments|
 ----|----|----|
 `List<T>` | `List[T]` | | 
 `AList<A,B>` | | An associative list with `(A,B)` pairs
