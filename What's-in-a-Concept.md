@@ -9,6 +9,8 @@ Concepts are (?)
 * syn-sem
 * entailments
 
+A concept has a unique symbol, a list of aliases, and a list of references.
+
 The DSL contains the following non-OntType entities labelled as concepts
 
 ```xml
@@ -21,5 +23,3 @@ The DSL contains the following non-OntType entities labelled as concepts
 <concept name="+">
 <concept name="-">
 ```
-
-According to the UML, `concepts` are uniquely labelled with a symbol and contain references
