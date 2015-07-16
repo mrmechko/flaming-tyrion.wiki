@@ -16,7 +16,7 @@ case class LexEntry(
   id : Symbol,
   words : List[Symbol],
   pref : Int,
-  description : [Pos, Alist[Feat, Disj[Symbol]]]
+  description : [Pos, AList[Feat, Disj[Symbol]]]
 )
 ```
 
