@@ -1,3 +1,12 @@
+## Relation:
+
+```scala
+case class Relation(
+  to    : Concept,
+  from  : Concept,
+  label : Symbol //can be inherit or overlap
+)
+
 ## Lexicon-And-Ontology
 
 ```scala
