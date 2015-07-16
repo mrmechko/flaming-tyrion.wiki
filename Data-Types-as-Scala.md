@@ -7,8 +7,11 @@ DSL Type     | Scala equivalent | Comments|
 `d : Disj[T]` |  | The disjunction of elements of `d` (e.g. `Or[T](a,b,c)`)
 `x : A | B` | `Either[A,B]` |  |
 `m : Maybe[T]` | `Option[T]` |  |
-`s : Symbol` | `case class` |  |
+`s : Symbol` | `case class` or `Symbol` |  |
 
+## Scala's `Symbol` type
+
+Scala has a `Symbol` case class, initialized with either `'symbolName` or `Symbol("symbolName")`.  This provides a unique symbol throughout.  Symbols may be tagged for type-safety if necessary (or convenient).  
 
 ## Conjunctions and Disjunctions
 
@@ -43,4 +46,3 @@ res6: Option[(Int, String)] = Some((2,b))
 scala> l @| 1
 res7: Option[(Int, String)] = Some((1,a))
 ```
-
