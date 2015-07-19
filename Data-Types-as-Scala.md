@@ -58,3 +58,50 @@ implicit def toAListOps[A](a : A) = new AListOps[A](a)
 scala> 1 <? l
 res8: Option[(Int, String)] = Some((1,a))
 ```
+
+### `Disj[T]`
+
+```scala
+class Disj[T](values : List[T]) {
+  def list : List[T] = values
+  def is(i : Int) : Option[T] = values.lift(i)
+  def is(elem : T) : Option[T] = {
+    if (canBe(elem)){Some(elem)} 
+    else None
+  }
+  def canBe(elem : T) : Boolean = values.contains(elem)
+  def satisfies(pred : T => Boolean) = new Disj[T](this.values.filter(pred))
+}
+
+//defined class Disj
+
+scala> new Disj[Symbol](List('a, 'b, 'c))
+res2: Disj[Symbol] = Disj@6c4980d3
+
+scala> val f = new Disj[Symbol](List('a, 'b, 'c))
+f: Disj[Symbol] = Disj@403f0a22
+
+scala> f canBe 'a
+res3: Boolean = true
+
+scala> f canBe 'd
+res4: Boolean = false
+
+scala> f is 1
+res5: Option[Symbol] = Some('b)
+
+scala> f is 0
+res6: Option[Symbol] = Some('a)
+
+scala> f is 4
+res7: Option[Symbol] = None
+
+scala> f is 'a
+res8: Option[Symbol] = Some('a)
+
+scala> f is 'd
+res9: Option[Symbol] = None
+
+scala> f satisfies ((s : Symbol) => {s.name == "a"}) list
+res10: List[Symbol] = List('a)
+```
