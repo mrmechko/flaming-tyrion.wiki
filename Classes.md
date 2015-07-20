@@ -3,96 +3,111 @@
 Where a concept, relation, or input-text came from.
 ```scala
 case class Provenance(
-  name : Symbol, //"the name of the annotator or resource (not including version)",
-  version : Option[String], //"the version of the resource"
-  filename : Option[String], //"the name of the specific file within the resource (should be nil if there is only one file)"
-  recordNumber : Option[String], //"the index of the record within the file (byte number, line number, sentence number, etc.; resource-specific)"
-  further : ? //"further provenance info, specifying where the named resource got its information from"
+  name : Symbol, //the name of the annotator or resource (not including version),
+  version : Option[String], //the version of the resource
+  filename : Option[String], //the name of the specific file within the resource (should be nil if there is only one file)
+  recordNumber : Option[String], //the index of the record within the file (byte number, line number, sentence number, etc.; resource-specific)
+  further : ? //further provenance info, specifying where the named resource got its information from
 )
-
 ```
-;; unfortunately equalp doesn't work for class instances the way it does for
-;; structures
-;; TODO make this more generic
-(defun provenance-equalp (p1 p2)
-  (or (eq p1 p2)
-      (and (eq (name p1) (name p2))
-      	   (equalp (version p1) (version p2))
-      	   (equalp (filename p1) (filename p2))
-      	   (equalp (record-number p1) (record-number p2))
-	   (= (length (provenance p1)) (length (provenance p2)))
-	   ;; TODO ignore ordering?
-	   (every #'identity
-	          (mapcar #'provenance-equalp (provenance p1) (provenance p2)))
-	   )))
+
+### Input Text
+
+```scala
+case class InputText ( //A chunk of text (usually a sentence) to be used as input to the parser.
+  text : String, //the text itself
+  provenance : Option[Provenance],
+  lattice : List[Message], //a list of TextTagger-like messages to the parser
+  lfRoot : Symbol, //the ID of the root term in lf-terms.
+  lfTerms: List[LFTerm], //the list of LF terms output by the gloss system.
+  syntaxTree : SyntaxTree //the syntax tree output by the gloss system.
+)
 ```
 
 ```scala
-case class InputText ( //"A chunk of text (usually a sentence) to be used as input to the parser."
-  text : String, //"the text itself"
-  provenance : Option[Provenance],
-  lattice : List[Message], //"a list of TextTagger-like messages to the parser"
-  lfRoot : Symbol, //"the ID of the root term in lf-terms."
-  lfTerms: List[LFTerm], //"the list of LF terms output by the gloss system."
-  syntaxTree : SyntaxTree //"the syntax tree output by the gloss system."
+case class Concept(
+  /** 
+   *  An abstract top-level concept class. Different aspects of lexical concepts
+   *  are their own subclasses, which may be aggregated or inherited from to form
+   *  completely defined concepts and (with morphs) senses.
+   **/
+   name : Symbol, //the name of the concept
+   //?? (intern (symbol-name (gensym "C")) :lexicon-data))
+   aliases : Symbol, //alternative names for the concept
+   references : (or (cons concept t) standard-object)),
+   //conses and non-relation class instances that contain references to this concept (used when merging concepts for newly-discovered aliases)
+   definitions : List[InputText], //textual definitions of the concept
+   examples : List[InputText] //examples of the concept in context
+   out : List[Relation] //the list of relations where this is the source
+   in : List[Relation]  //the list of relations where this is the target
+   provenance : Option[Provenance]
 )
 ```
 
-(defclass-simple concept ()
-  "An abstract top-level concept class. Different aspects of lexical concepts
-   are their own subclasses, which may be aggregated or inherited from to form
-   completely defined concepts and (with morphs) senses."
-  (symbol name "the name of the concept"
-   (intern (symbol-name (gensym "C")) :lexicon-data))
-  ((list-of symbol) aliases "alternative names for the concept" nil)
-  ((list-of (or (cons concept t) standard-object)) references
-   "conses and non-relation class instances that contain references to this
-    concept (used when merging concepts for newly-discovered aliases)"
-   nil)
-  ((list-of input-text) definitions "textual definitions of the concept" nil)
-  ((list-of input-text)	examples "examples of the concept in context" nil)
-  ((list-of relation) out "the list of relations where this is the source" nil)
-  ((list-of relation) in "the list of relations where this is the target" nil)
-  ((list-of provenance) provenance "" nil)
-  )
+### Relation
 
-(defclass-simple relation ()
-  "A labeled, directed link between two concepts."
-  ((maybe-disj concept) source)
-  (symbol label) ; NOTE: may be :inherit, :overlap, :subtype-of, :nominalization... maybe this should be in symbol-types.lisp...
-  ((maybe-disj concept) target)
-  ((maybe provenance) provenance "" nil)
-  )
+```scala
+case class Relation (
+  /**
+   *  A labeled, directed link between two concepts.
+   *  Is the whole Option[Disj[Concept]] thing necessary?
+   **/
+  source : Option[Disj[Concept]]
+  label : Symbol //NOTE: may be :inherit, :overlap, :subtype-of, :nominalization
+  target : Option[Disj[Concept]]
+  provenance : Option[Provenance]
+)
+```
 
-(defclass-simple role-restr-map ()
-  "A semantic role and a restriction of the concepts that may play that role."
+### Role-Restr-Map
+```scala
+case class RoleRestrMap(
+  /**
+   *  A semantic role and a restriction of the concepts that may play that role.
+   **/
   ((list-of sem-role) roles "the semantic role name(s)")
   ((disj-conj concept) restriction
    "the concept restricting what may play that role")
   (boolean optional "t if a player of this role is not required to be present"
            t)
   )
+)
+```
 
+### SemFrame
+```lisp
 (defclass-simple sem-frame (concept)
   "A semantic frame."
   ((list-of role-restr-map) maps "" nil)
   )
+```
 
+### SemFeats
+```lisp
 (defclass-simple sem-feats (concept)
   "Legacy semantic features."
   ((feats sem-feat) features "" nil))
+```
 
+### Entailments
+```lisp
 (defclass-simple entailments (concept)
   "A list of entailment rules applicable to a concept, as strings."
   ((list-of string) rules "" nil))
+```
 
+### Semantics
+```lisp
 (defclass-simple semantics (concept)
   "A grouping of semantic concept parts with no syntactic parts."
   ((maybe-disj sem-frame) sem-frame)
   ((maybe-disj sem-feats) sem-feats)
   ((maybe-disj entailments) entailments)
   )
+```
 
+### SynSemMap
+```lisp
 (defclass-simple syn-sem-map ()
   "(see slot docs)"
   (syn-arg syn-arg "the syntactic argument name")
@@ -103,36 +118,54 @@ case class InputText ( //"A chunk of text (usually a sentence) to be used as inp
   ((maybe sem-role) sem-role "the semantic role played by the argument" nil)
   (boolean optional "t if this argument is not required to be present" t)
   )
+```
 
+### SynSem
+```lisp
 (defclass-simple syn-sem (concept)
   "A syntactic frame with maps from syntactic arguments to semantic roles"
   ((list-of syn-sem-map) maps "a single map from an argument to a role" nil)
   )
+```
 
+### SynFeats
+```lisp
 (defclass-simple syn-feats (concept)
   "a simple feature/value map used by the grammar"
   ((feats syn-feat) features "" nil))
+```
 
+### Syntax
+```lisp
 (defclass-simple syntax (concept)
   "A grouping of syntactic concept parts with no semantic parts."
   ((maybe-disj syn-sem) syn-sem)
   ((maybe-disj syn-feats) syn-feats)
   (list template-call "the template name and arguments that returned this syntax, if any" nil)
   )
+```
 
+### Word
+```lisp
 (defclass-simple word ()
   "A word or multiword expression."
   (symbol first-word "the first or only word")
   ((list-of symbol) remaining-words "all the words except the first and the particle" nil)
   ((maybe symbol) particle "the separable part of certain verbs" nil)
   )
+```
 
+### MorphMap
+```lisp
 (defclass-simple morph-map ()
   "(see slot docs)"
   (syn-feats syn-feats "syntactic features implied by this form of the word" nil)
   (word morphed "the inflected form")
   )
+```
 
+### Morph
+```lisp
 (defclass-simple morph ()
   "A set of inflected forms for a particular word and part of speech."
   (pos pos)
@@ -141,7 +174,10 @@ case class InputText ( //"A chunk of text (usually a sentence) to be used as inp
    "Lisp forms describing how this morph is different from the default for this POS and base word."
    nil)
   )
+```
 
+### `BaseWord(w : Word)`
+```lisp
 (defun base-word (m)
   "Get the 'morphed' word that is actually the base form (assuming there is one)."
     (declare (type morph m))
@@ -159,14 +195,20 @@ case class InputText ( //"A chunk of text (usually a sentence) to be used as inp
 		(unify-feats required-feats (features (syn-feats mm))))))))
 	(maps m)
 	))))
+```
 
+### Sense
+```lisp
 (defclass-simple sense (concept)
   "A concept with all the parts, plus a morph."
   (morph morph)
   ((maybe-disj syntax) syntax)
   ((maybe-disj semantics) semantics)
   )
+```
 
+### LexiconAndOntology
+```lisp
 (defclass-simple lexicon-and-ontology ()
   "A database of words, concepts, and relationships among them."
   ((hash :to concept) concepts
@@ -185,5 +227,4 @@ case class InputText ( //"A chunk of text (usually a sentence) to be used as inp
    (make-hash-table :test #'equalp)
    )
   )
-
-) ; end (optimize safety)
+```
