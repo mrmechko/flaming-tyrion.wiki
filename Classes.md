@@ -25,12 +25,17 @@ case class InputText ( //A chunk of text (usually a sentence) to be used as inpu
 ```
 
 ```scala
-case class Concept(
+trait Concept {
+  def core : ConceptCore
+}
   /** 
+   *  Building this as a trait is actually quite a pain since each concept would have to implement it.
+   *  Instead, define a case class ConceptCore which each concept must have
    *  An abstract top-level concept class. Different aspects of lexical concepts
    *  are their own subclasses, which may be aggregated or inherited from to form
    *  completely defined concepts and (with morphs) senses.
    **/
+case class ConceptCore(
    name : Symbol, //the name of the concept
    //?? (intern (symbol-name (gensym "C")) :lexicon-data))
    aliases : Symbol, //alternative names for the concept
@@ -61,7 +66,8 @@ case class Relation (
 
 ### Role-Restr-Map
 ```scala
-case class RoleRestrMap(
+case class RoleRestrMap extends Concept(
+  core : ConceptCore,
   /**
    *  A semantic role and a restriction of the concepts that may play that role.
    **/
