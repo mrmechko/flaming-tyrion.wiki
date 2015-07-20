@@ -6,7 +6,7 @@
 
 **`syn-sem`:**
 
-**syn-sem-map:**  contains a `syn-arg`, `syn-cat`, and a `sem-role`
+**`syn-sem-map`:**  contains a `syn-arg`, `syn-cat`, and a `sem-role`
 
 
 ```xml
