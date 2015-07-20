@@ -1,27 +1,16 @@
-```lisp
-;;;; class declarations (must be loaded before any other code using them, to avoid breaking some Lisps)
 
-(in-package :dsl)
+### Provenance
+Where a concept, relation, or input-text came from.
+```scala
+case class Provenance(
+  name : Symbol, //"the name of the annotator or resource (not including version)",
+  version : Option[String], //"the version of the resource"
+  filename : Option[String], //"the name of the specific file within the resource (should be nil if there is only one file)"
+  recordNumber : Option[String], //"the index of the record within the file (byte number, line number, sentence number, etc.; resource-specific)"
+  further : ? //"further provenance info, specifying where the named resource got its information from"
+)
 
-(locally (declare (optimize safety))
-
-(defclass-simple provenance ()
-  "Where a concept, relation, or input-text came from."
-  (symbol name "the name of the annotator or resource (not including version)")
-  ((maybe string) version "the version of the resource" nil)
-  ((maybe string) filename
-   "the name of the specific file within the resource (should be nil if there
-    is only one file)"
-   nil)
-  ((maybe integer) record-number
-   "the index of the record within the file (byte number, line number, sentence
-    number, etc.; resource-specific)"
-   nil)
-  ((list-of provenance) provenance
-   "further provenance info, specifying where the named resource got its information from"
-   nil)
-  )
-
+```
 ;; unfortunately equalp doesn't work for class instances the way it does for
 ;; structures
 ;; TODO make this more generic
@@ -36,16 +25,18 @@
 	   (every #'identity
 	          (mapcar #'provenance-equalp (provenance p1) (provenance p2)))
 	   )))
+```
 
-(defclass-simple input-text ()
-  "A chunk of text (usually a sentence) to be used as input to the parser."
-  (string text "the text itself")
-  ((maybe provenance) provenance "" nil)
-  (list lattice "a list of TextTagger-like messages to the parser" nil)
-  (symbol lf-root "the ID of the root term in lf-terms." nil)
-  (list lf-terms "the list of LF terms output by the gloss system." nil)
-  (list syntax-tree "the syntax tree output by the gloss system." nil)
-  )
+```scala
+case class InputText ( //"A chunk of text (usually a sentence) to be used as input to the parser."
+  text : String, //"the text itself"
+  provenance : Option[Provenance],
+  lattice : List[Message], //"a list of TextTagger-like messages to the parser"
+  lfRoot : Symbol, //"the ID of the root term in lf-terms."
+  lfTerms: List[LFTerm], //"the list of LF terms output by the gloss system."
+  syntaxTree : SyntaxTree //"the syntax tree output by the gloss system."
+)
+```
 
 (defclass-simple concept ()
   "An abstract top-level concept class. Different aspects of lexical concepts
@@ -196,4 +187,3 @@
   )
 
 ) ; end (optimize safety)
-```
