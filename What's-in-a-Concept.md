@@ -2,12 +2,12 @@
 
 Concepts are (?)
 
-* ont-type
-* sem-feats
-* sem-frame
-* syn-feats
-* syn-sem
-* entailments
+* [ont-type](#ont-type)
+* [sem-feats](#sem-feats)
+* [sem-frame](sem-frame)
+* [syn-feats](syn-feats)
+* [syn-sem](syn-sem)
+* [entailments](entailments)
 
 A concept has a unique symbol, a list of aliases, and a list of references.
 
@@ -23,3 +23,7 @@ The DSL contains the following non-OntType entities labelled as concepts
 <concept name="+">
 <concept name="-">
 ```
+
+## ont-type
+
+**AFAIK:** An `ont-type` is a grouping of a symbol with a list of aliases for that symbol and a list of references.
