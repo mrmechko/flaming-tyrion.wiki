@@ -8,6 +8,24 @@ case class Relation(
 )
 ```
 
+**Example:**  The relations in the xml below map roughly to 
+```scala
+List(
+  Relation('wn::|abnormality%1:04:00, 'ont::abnormality, 'overlap), 
+  Relation('wn::|irregularity%1:04:00, 'ont::abnormality, 'overlap)
+)
+```
+
+```xml
+<concept name="ont::abnormality">
+ <relation label="overlap">
+  wn::|abnormality%1:04:00|
+  wn::|irregularity%1:04:00|
+ </relation>
+ ...
+</concept>
+```
+
 ## Lexicon-And-Ontology
 
 ```scala
@@ -29,4 +47,3 @@ case class LexEntry(
   description : [Pos, AList[Feat, Disj[Symbol]]]
 )
 ```
-
