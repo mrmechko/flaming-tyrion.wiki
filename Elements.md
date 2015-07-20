@@ -1,3 +1,5 @@
+This page is being replaced by Classes which provides a translation of the lisp classes into scala case classes
+
 ## Relation:
 
 ```scala
