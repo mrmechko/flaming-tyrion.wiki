@@ -8,7 +8,7 @@ case class Relation(
 )
 ```
 
-**Example:**  The relations in the xml below map roughly to 
+**Example:**  The relations in the xml below map roughly to:
 ```scala
 List(
   Relation('ont::event, 'ont::abnormality, 'inherit),
@@ -29,6 +29,8 @@ List(
  ...
 </concept>
 ```
+
+**Question:** Do `relation`s nested within sub-classes of concept (e.g. `sem-frame`) ever map to other `ont-type` concepts or do they only map to templates?
 
 ## Lexicon-And-Ontology
 
