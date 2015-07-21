@@ -66,17 +66,14 @@ case class Relation (
 
 ### Role-Restr-Map
 ```scala
-case class RoleRestrMap extends Concept(
-  core : ConceptCore,
   /**
    *  A semantic role and a restriction of the concepts that may play that role.
    **/
-  ((list-of sem-role) roles "the semantic role name(s)")
-  ((disj-conj concept) restriction
-   "the concept restricting what may play that role")
-  (boolean optional "t if a player of this role is not required to be present"
-           t)
-  )
+case class RoleRestrMap extends Concept(
+  core : ConceptCore,
+  roles : List[SemRole], // the semantic role name(s)"
+  restriction : Disj[Conj[Concept]], //"the concept restricting what may play that role"
+  optional : Boolean //"t if a player of this role is not required to be present"
 )
 ```
 
@@ -84,8 +81,8 @@ case class RoleRestrMap extends Concept(
 ```lisp
 (defclass-simple sem-frame (concept)
   "A semantic frame."
-  ((list-of role-restr-map) maps "" nil)
-  )
+  maps : List[RoleRestrMap]
+)
 ```
 
 ### SemFeats
