@@ -2,20 +2,22 @@
 * Provenance
 * InputText
 * Concept
-* ConceptCore
+  * Concept trait
+  * ConceptCore
+  * SemFrames
+  * SemFeats
+  * Entailment
+  * Semantics
+  * SynSem
+  * SynFeats
+  * Syntax
+  * Sense
 * Relation
 * RoleRestrMap
-* SemFrame
-* SemFeat
-* Entailment
-* Semantics
 * SynSemMap
-* SynSem
-* SynFeats
-* Syntax
-* Word
 * MorphMap
 * BaseWord
+* Word
 * Lexicon
 
 ### Provenance
@@ -88,8 +90,7 @@ case class Relation (
   /**
    *  A semantic role and a restriction of the concepts that may play that role.
    **/
-case class RoleRestrMap extends Concept(
-  core : ConceptCore,
+case class RoleRestrMap(
   roles : List[SemRole], // the semantic role name(s)"
   restriction : Disj[Conj[Concept]], //"the concept restricting what may play that role"
   optional : Boolean //"t if a player of this role is not required to be present"
